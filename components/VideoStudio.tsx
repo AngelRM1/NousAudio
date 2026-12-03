@@ -528,7 +528,15 @@ export default function VideoStudio({
         // entero, no 60 veces por segundo.
         if (tr) {
           const audio = audioRef.current;
-          const cur = audio ? audio.currentTime : tr.start;
+          // Solo vale la posición del elemento si es del audio actual: al
+          // cambiar de pista, audioRef aún apunta al elemento anterior
+          // (pausado a mitad) y su posición se colaba en el % del nuevo
+          // audio (p. ej. 100% en un clip de 5 s). Sin elemento propio,
+          // la posición es el inicio del recorte (progreso 0%).
+          const cur =
+            audio && audio.dataset.trackId === tr.id
+              ? audio.currentTime
+              : tr.start;
           const frac = Math.max(0, Math.min(1, (cur - tr.start) / (tr.end - tr.start)));
           const pct = Math.round(frac * 100);
           if (pct !== lastPctRef.current) {

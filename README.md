@@ -48,6 +48,32 @@ interno y un botón para colapsarla a una barra estrecha. En móvil sigue el
 acordeón apilado (Tus audios → Configuración → Preview) con la barra fija
 inferior.
 
+## Correcciones v1.3 (2026-12-03)
+
+Encontradas en la prueba de regresión en vivo del 2026-12-02:
+
+- **El progreso ya no muestra un valor viejo al cambiar de audio.** El
+  bucle de dibujo leía la posición del elemento de audio anterior (que
+  seguía apuntado tras cambiar de pista) y la colaba en el % del audio
+  nuevo — por ejemplo 100% en un clip de 5 s con el anterior pausado al
+  55%. Ahora la posición solo se lee del elemento si pertenece al audio
+  actual; si no, el progreso es el inicio del recorte (0%).
+- **"Quitar silencios" ya no infla el audio.** Cada tramo por encima del
+  umbral recibía 0,08 s de margen a cada lado y los tramos no se
+  fusionaban: un audio que cruza el umbral miles de veces (cada cruce de
+  cero) generaba una salida mucho más larga que la entrada — en una
+  prueba real con el MP3 de 6:12, 428.145 tramos inflaron la salida a
+  ~19 h. Ahora los tramos que se solapan se fusionan antes de construir
+  la salida, que nunca supera la duración de entrada (6:12 min dan 7
+  partes de 1 min, como debe ser). El mismo error afectaba a la
+  exportación WAV con "Quitar silencios" activado, que también queda
+  corregida.
+- **La división respeta los límites de la biblioteca.** Antes de dividir
+  se calcula cuántas partes saldrían y cuántos MB pesarían: si superan el
+  máximo de 30 audios o de 500 MB, la división no se hace y se avisa qué
+  cambiar (partes más largas). Sin esto, una división llegó a crear 188
+  audios y 2030 MB en la prueba.
+
 ## Correcciones v1.2 (2026-12-02)
 
 Encontradas en la prueba en vivo del 2026-12-02:

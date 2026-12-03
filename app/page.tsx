@@ -333,6 +333,30 @@ export default function Home() {
     try {
       const rendered = renderSelected();
       if (!rendered) throw new Error("sin buffer");
+      // Límites antes de dividir: sin esto una división podía crear
+      // cientos de partes y superar el máximo de audios y de MB de la
+      // biblioteca (en una prueba real llegó a 188 audios y 2030 MB).
+      const estParts = Math.ceil(
+        rendered.duration / (batch.splitMinutes * 60),
+      );
+      if (tracksRef.current.length + estParts > MAX_FILES) {
+        setNotice(
+          `Dividir haría ${estParts} partes y solo caben ${MAX_FILES - tracksRef.current.length} audios más (máximo ${MAX_FILES}). Elige partes más largas.`,
+        );
+        return;
+      }
+      const estMB =
+        (rendered.duration *
+          rendered.sampleRate *
+          rendered.numberOfChannels *
+          2) /
+        (1024 * 1024);
+      if (totalMB + estMB > MAX_TOTAL_MB) {
+        setNotice(
+          `Dividir haría unos ${estMB.toFixed(0)} MB y el máximo es ${MAX_TOTAL_MB} MB. Elige partes más largas.`,
+        );
+        return;
+      }
       const parts = splitBuffer(rendered, batch.splitMinutes);
       // Nombres únicos: si el nombre ya existe en la lista, añadir -2, -3…
       // hasta que no se repita (antes dos divisiones daban el mismo nombre).

@@ -110,11 +110,26 @@ function removeSilenceFrom(
     }
   }
   if (keep.length === 0) return channels;
+  // Fusionar los tramos que se solapan por el margen de 0,08 s: sin esto,
+  // un audio que cruza el umbral miles de veces (cada cruce de cero de una
+  // señal fuerte) genera una salida MUCHO más larga que la entrada — en una
+  // prueba real, 6:12 min se inflaron a ~19 h, y al dividir salían 93
+  // partes en vez de 7. Con los tramos fusionados la salida nunca supera
+  // la duración de entrada.
+  const merged: Array<[number, number]> = [];
+  for (const [a, b] of keep) {
+    const last = merged[merged.length - 1];
+    if (last && a <= last[1]) {
+      if (b > last[1]) last[1] = b;
+    } else {
+      merged.push([a, b]);
+    }
+  }
   return channels.map((ch) => {
-    const total = keep.reduce((n, [a, b]) => n + (b - a), 0);
+    const total = merged.reduce((n, [a, b]) => n + (b - a), 0);
     const out = new Float32Array(total);
     let pos = 0;
-    for (const [a, b] of keep) {
+    for (const [a, b] of merged) {
       out.set(ch.subarray(a, b), pos);
       pos += b - a;
     }
