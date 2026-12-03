@@ -334,9 +334,18 @@ export default function Home() {
       const rendered = renderSelected();
       if (!rendered) throw new Error("sin buffer");
       const parts = splitBuffer(rendered, batch.splitMinutes);
+      // Nombres únicos: si el nombre ya existe en la lista, añadir -2, -3…
+      // hasta que no se repita (antes dos divisiones daban el mismo nombre).
+      const used = new Set(tracksRef.current.map((t) => t.baseName));
       const newTracks: AudioTrack[] = parts.map((part, i) => {
         const wav = encodeWav(part);
-        const baseName = `${selectedTrack.baseName}-parte-${i + 1}`;
+        let baseName = `${selectedTrack.baseName}-parte-${i + 1}`;
+        let n = 2;
+        while (used.has(baseName)) {
+          baseName = `${selectedTrack.baseName}-parte-${i + 1}-${n}`;
+          n += 1;
+        }
+        used.add(baseName);
         return {
           id: nextId(),
           name: `${baseName}.wav`,
@@ -402,6 +411,7 @@ export default function Home() {
           onDelete={deleteTrack}
           onRename={renameTrack}
           onTrim={trimTrack}
+          onNotice={setNotice}
         />
       </div>
     </div>

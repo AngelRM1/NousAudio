@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { formatTime } from "@/lib/audio";
+import { announcePlayStarted, onPlayStarted } from "@/lib/playback";
 import {
   PRESET_BACKGROUNDS,
   VIDEO_SIZES,
@@ -217,6 +218,16 @@ export default function VideoStudio({
   const analyserRef = useRef<AnalyserNode | null>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
   const mediaDestRef = useRef<MediaStreamAudioDestinationNode | null>(null);
+  /** Último nodo fuente conectado al analizador: al cambiar de audio se
+      desconecta para no acumular fuentes sobre el mismo AudioContext. */
+  const sourceRef = useRef<MediaElementAudioSourceNode | null>(null);
+  /** Límites de recorte actuales: el listener timeupdate los lee de aquí,
+      no del `track` que se cerró al crear el elemento de audio. */
+  const trimRef = useRef({ start: 0, end: 0 });
+  trimRef.current = { start: track?.start ?? 0, end: track?.end ?? 0 };
+  /** Último porcentaje entero mostrado: el progreso solo actualiza el
+      estado cuando cambia el entero, no 60 veces por segundo. */
+  const lastPctRef = useRef(-1);
   /** Elementos preparados (imagen o video) por cada fondo propio. */
   const bgElementsRef = useRef(
     new Map<string, { image?: HTMLImageElement; video?: HTMLVideoElement }>(),
@@ -250,6 +261,27 @@ export default function VideoStudio({
     playing,
     track,
   };
+
+  const trackId = track?.id ?? null;
+
+  // Al cambiar el audio seleccionado: parar el anterior y volver el
+  // progreso a 0, para que el nuevo empiece desde el inicio de su recorte.
+  useEffect(() => {
+    audioRef.current?.pause();
+    setPlaying(false);
+    setProgress(0);
+    lastPctRef.current = -1;
+  }, [trackId]);
+
+  // Si una tarjeta de audio empieza a sonar, el estudio se pausa.
+  useEffect(() => {
+    return onPlayStarted((id) => {
+      if (id !== "studio") {
+        audioRef.current?.pause();
+        setPlaying(false);
+      }
+    });
+  }, []);
 
   const size = VIDEO_SIZES[format];
 
@@ -490,16 +522,25 @@ export default function VideoStudio({
         }
         ctx.restore();
 
-        // Barra de progreso
-        if (s.showProgress && tr) {
+        // Barra de progreso: la posición se calcula siempre (aunque la
+        // barra esté oculta, para que el % no se congele en un 0% falso),
+        // pero el estado solo se actualiza cuando cambia el porcentaje
+        // entero, no 60 veces por segundo.
+        if (tr) {
           const audio = audioRef.current;
           const cur = audio ? audio.currentTime : tr.start;
           const frac = Math.max(0, Math.min(1, (cur - tr.start) / (tr.end - tr.start)));
-          setProgress(frac);
-          ctx.fillStyle = "rgba(255,255,255,0.35)";
-          ctx.fillRect(0, h - 10, w, 10);
-          ctx.fillStyle = "#22d3ee";
-          ctx.fillRect(0, h - 10, w * frac, 10);
+          const pct = Math.round(frac * 100);
+          if (pct !== lastPctRef.current) {
+            lastPctRef.current = pct;
+            setProgress(frac);
+          }
+          if (s.showProgress) {
+            ctx.fillStyle = "rgba(255,255,255,0.35)";
+            ctx.fillRect(0, h - 10, w, 10);
+            ctx.fillStyle = "#22d3ee";
+            ctx.fillRect(0, h - 10, w * frac, 10);
+          }
         }
       }
       raf = requestAnimationFrame(draw);
@@ -523,12 +564,18 @@ export default function VideoStudio({
       const audio = new Audio(tr.url);
       audio.dataset.trackId = tr.id;
       audio.preservesPitch = true;
+      // El estado `playing` sigue a los eventos reales del elemento.
+      audio.addEventListener("play", () => {
+        setPlaying(true);
+        announcePlayStarted("studio");
+      });
+      audio.addEventListener("pause", () => setPlaying(false));
       audio.addEventListener("ended", () => setPlaying(false));
       audio.addEventListener("timeupdate", () => {
-        if (audio.currentTime >= tr.end) {
+        const { start, end } = trimRef.current;
+        if (audio.currentTime >= end) {
           audio.pause();
-          audio.currentTime = tr.start;
-          setPlaying(false);
+          audio.currentTime = start;
           if (recorderRef.current?.state === "recording") stopRecording();
         }
       });
@@ -538,7 +585,12 @@ export default function VideoStudio({
         const actx = audioCtxRef.current ?? new AC();
         audioCtxRef.current = actx;
         if (actx.state === "suspended") void actx.resume();
+        // Desconectar la fuente anterior antes de crear la nueva: si no,
+        // cada cambio de audio acumula un MediaElementSource sobre el
+        // mismo AudioContext.
+        sourceRef.current?.disconnect();
         const src = actx.createMediaElementSource(audio);
+        sourceRef.current = src;
         const analyser = actx.createAnalyser();
         analyser.fftSize = 256;
         const dest = actx.createMediaStreamDestination();
@@ -570,7 +622,15 @@ export default function VideoStudio({
       audio.volume = track.volume;
       if (audio.currentTime < track.start || audio.currentTime >= track.end)
         audio.currentTime = track.start;
-      void audio.play();
+      const p = audio.play();
+      if (p) {
+        p.catch(() => {
+          setPlaying(false);
+          onNotice(
+            "No se pudo reproducir el audio en este navegador. Prueba a recargar la página.",
+          );
+        });
+      }
       setPlaying(true);
     }
   }

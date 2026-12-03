@@ -48,6 +48,36 @@ interno y un botón para colapsarla a una barra estrecha. En móvil sigue el
 acordeón apilado (Tus audios → Configuración → Preview) con la barra fija
 inferior.
 
+## Correcciones v1.2 (2026-12-02)
+
+Encontradas en la prueba en vivo del 2026-12-02:
+
+- **La reproducción ya no muere en silencio tras uso prolongado.** Causas
+  corregidas: (a) el freno que para el audio al llegar al fin del recorte
+  cerraba sobre los límites viejos — ahora inicio/fin viven en un ref que
+  se actualiza en cada render y el listener `timeupdate` lo lee de ahí
+  (en la lista de audios y en el estudio); (b) cada tarjeta y el estudio
+  tenían su propio elemento de audio sin coordinación — ahora solo suena
+  un audio a la vez: al empezar uno, los demás se pausan (bus en
+  `lib/playback.ts`); (c) `audio.play()` sin manejar el rechazo dejaba el
+  botón en pausa aunque el audio estuviera parado — ahora el rechazo
+  restaura el estado y avisa; (d) el estado de reproducción sigue a los
+  eventos reales `play`/`pause`/`ended` del elemento, no a lo asumido al
+  pulsar; (e) en el estudio, el MediaElementSource anterior se desconecta
+  antes de crear el nuevo al cambiar de audio.
+- **El progreso se reinicia al cambiar de audio**: al seleccionar otro
+  clip en el estudio, el audio anterior se pausa y el progreso vuelve a 0,
+  empezando desde el inicio del recorte del nuevo audio.
+- **Quitar o poner la barra de progreso ya no detiene la vista previa**:
+  el porcentaje se calcula siempre (aunque la barra esté oculta, ya no se
+  congela en un 0% falso) y el estado solo se actualiza cuando cambia el
+  porcentaje entero, en vez de 60 veces por segundo (eso también quita el
+  re-renderizado continuo de todo el panel).
+- **Nombres únicos al dividir**: si el nombre ya existe, se añade `-2`,
+  `-3`… hasta que no se repita. Además el nombre completo de cada audio
+  aparece como tooltip al pasar el puntero, y el texto largo se recorta
+  con puntos suspensivos sin que el botón × tape el texto.
+
 ## Limitación de la v1
 
 La exportación de audio es **solo WAV sin pérdida**. La conversión a MP3
@@ -81,7 +111,8 @@ variables de entorno.
 - `components/` — zona de subida con grabadora, lista de audios con onda,
   panel de configuración y renombre, estudio Audio a Video y donaciones.
 - `lib/` — tipos, decodificación y procesado de audio (Web Audio API),
-  codificador WAV y renombre por lote.
+  codificador WAV, renombre por lote y bus de reproducción (`playback.ts`:
+  solo un audio suena a la vez).
 
 ## Donaciones
 

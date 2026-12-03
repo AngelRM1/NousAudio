@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { formatTime, parseTime } from "@/lib/audio";
+import { announcePlayStarted, onPlayStarted } from "@/lib/playback";
 import type { AudioTrack } from "@/lib/types";
 
 /** Onda de un audio con la zona de recorte resaltada. Tocar busca en ese
@@ -180,6 +181,7 @@ function TrackRow({
   onDelete,
   onRename,
   onTrim,
+  onNotice,
 }: {
   track: AudioTrack;
   selected: boolean;
@@ -187,12 +189,18 @@ function TrackRow({
   onDelete: () => void;
   onRename: (name: string) => void;
   onTrim: (start: number, end: number) => void;
+  onNotice: (msg: string) => void;
 }) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [playing, setPlaying] = useState(false);
   const [startText, setStartText] = useState(formatTime(track.start));
   const [endText, setEndText] = useState(formatTime(track.end));
   const [nameText, setNameText] = useState(track.name);
+  /** Límites de recorte actuales: el listener timeupdate los lee de aquí,
+      no del `track` que se cerró al crear el elemento de audio, para que
+      mover los tiradores después de reproducir sí cambie dónde se para. */
+  const trimRef = useRef({ start: track.start, end: track.end });
+  trimRef.current = { start: track.start, end: track.end };
 
   useEffect(() => {
     setStartText(formatTime(track.start));
@@ -210,16 +218,34 @@ function TrackRow({
     };
   }, []);
 
+  // Si otro audio empieza a sonar (otra tarjeta o el estudio), este se pausa.
+  useEffect(() => {
+    return onPlayStarted((id) => {
+      if (id !== track.id) {
+        audioRef.current?.pause();
+        setPlaying(false);
+      }
+    });
+  }, [track.id]);
+
   function getAudio(): HTMLAudioElement {
     if (!audioRef.current) {
       const audio = new Audio(track.url);
       audio.preservesPitch = true;
+      // El estado `playing` sigue a los eventos reales del elemento, no a
+      // lo que se asume al pulsar el botón: así el ▶ nunca se queda
+      // desincronizado si la reproducción falla o se para sola.
+      audio.addEventListener("play", () => {
+        setPlaying(true);
+        announcePlayStarted(track.id);
+      });
+      audio.addEventListener("pause", () => setPlaying(false));
       audio.addEventListener("ended", () => setPlaying(false));
       audio.addEventListener("timeupdate", () => {
-        if (audio.currentTime >= track.end) {
+        const { start, end } = trimRef.current;
+        if (audio.currentTime >= end) {
           audio.pause();
-          audio.currentTime = track.start;
-          setPlaying(false);
+          audio.currentTime = start;
         }
       });
       audioRef.current = audio;
@@ -237,7 +263,15 @@ function TrackRow({
       audio.volume = track.volume;
       if (audio.currentTime < track.start || audio.currentTime >= track.end)
         audio.currentTime = track.start;
-      void audio.play();
+      const p = audio.play();
+      if (p) {
+        p.catch(() => {
+          setPlaying(false);
+          onNotice(
+            "No se pudo reproducir el audio en este navegador. Prueba a recargar la página.",
+          );
+        });
+      }
       setPlaying(true);
     }
   }
@@ -290,7 +324,8 @@ function TrackRow({
             }}
             onClick={onSelect}
             aria-label="Nombre del audio"
-            className="w-full rounded-md border border-transparent bg-transparent px-1 py-0.5 text-sm font-bold text-slate-900 hover:border-slate-200 focus:border-cyan-500 focus:outline-none"
+            title={track.name}
+            className="w-full truncate rounded-md border border-transparent bg-transparent px-1 py-0.5 text-sm font-bold text-slate-900 hover:border-slate-200 focus:border-cyan-500 focus:outline-none"
           />
           <p className="px-1 text-xs text-slate-500">
             {formatTime(track.duration)} · {formatTime(track.end - track.start)}{" "}
@@ -361,6 +396,7 @@ export default function TrackList({
   onDelete,
   onRename,
   onTrim,
+  onNotice,
 }: {
   tracks: AudioTrack[];
   selectedId: string | null;
@@ -368,6 +404,7 @@ export default function TrackList({
   onDelete: (id: string) => void;
   onRename: (id: string, name: string) => void;
   onTrim: (id: string, start: number, end: number) => void;
+  onNotice: (msg: string) => void;
 }) {
   if (tracks.length === 0) {
     return (
@@ -387,6 +424,7 @@ export default function TrackList({
           onDelete={() => onDelete(track.id)}
           onRename={(name) => onRename(track.id, name)}
           onTrim={(s, e) => onTrim(track.id, s, e)}
+          onNotice={onNotice}
         />
       ))}
     </div>
