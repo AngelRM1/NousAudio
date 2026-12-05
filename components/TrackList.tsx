@@ -177,6 +177,8 @@ function Waveform({
 function TrackRow({
   track,
   selected,
+  joinChecked,
+  onToggleJoin,
   onSelect,
   onDelete,
   onRename,
@@ -185,6 +187,8 @@ function TrackRow({
 }: {
   track: AudioTrack;
   selected: boolean;
+  joinChecked: boolean;
+  onToggleJoin: () => void;
   onSelect: () => void;
   onDelete: () => void;
   onRename: (name: string) => void;
@@ -305,6 +309,18 @@ function TrackRow({
       }`}
     >
       <div className="flex items-start gap-2">
+        <label
+          className="flex h-9 shrink-0 cursor-pointer items-center"
+          title="Marcar para unir con otros audios"
+        >
+          <input
+            type="checkbox"
+            checked={joinChecked}
+            onChange={onToggleJoin}
+            aria-label={`Marcar ${track.name} para unir`}
+            className="h-4 w-4 accent-cyan-600"
+          />
+        </label>
         <button
           type="button"
           onClick={togglePlay}
@@ -392,6 +408,8 @@ function TrackRow({
 export default function TrackList({
   tracks,
   selectedId,
+  joinIds,
+  onToggleJoin,
   onSelect,
   onDelete,
   onRename,
@@ -400,6 +418,8 @@ export default function TrackList({
 }: {
   tracks: AudioTrack[];
   selectedId: string | null;
+  joinIds: string[];
+  onToggleJoin: (id: string) => void;
   onSelect: (id: string) => void;
   onDelete: (id: string) => void;
   onRename: (id: string, name: string) => void;
@@ -420,6 +440,8 @@ export default function TrackList({
           key={track.id}
           track={track}
           selected={track.id === selectedId}
+          joinChecked={joinIds.includes(track.id)}
+          onToggleJoin={() => onToggleJoin(track.id)}
           onSelect={() => onSelect(track.id)}
           onDelete={() => onDelete(track.id)}
           onRename={(name) => onRename(track.id, name)}

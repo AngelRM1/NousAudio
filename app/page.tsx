@@ -9,6 +9,7 @@ import UploadArea from "@/components/UploadArea";
 import VideoStudio from "@/components/VideoStudio";
 import {
   computePeaks,
+  concatBuffers,
   decodeFile,
   downloadBlob,
   encodeWav,
@@ -87,6 +88,8 @@ const TRIM_SHORTCUTS: Array<{ label: string; seconds: number }> = [
 export default function Home() {
   const [tracks, setTracks] = useState<AudioTrack[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  /** Ids marcados con la casilla para unir. */
+  const [joinIds, setJoinIds] = useState<string[]>([]);
   const [batch, setBatch] = useState<BatchSettings>(DEFAULT_BATCH);
   const [renamePattern, setRenamePattern] = useState("audio-{n}");
   const [renamePrefix, setRenamePrefix] = useState("");
@@ -209,6 +212,7 @@ export default function Home() {
   }, []);
 
   function deleteTrack(id: string) {
+    setJoinIds((prev) => prev.filter((j) => j !== id));
     setTracks((prev) => {
       const track = prev.find((t) => t.id === id);
       if (track) URL.revokeObjectURL(track.url);
@@ -398,6 +402,99 @@ export default function Home() {
     }
   }
 
+  /** Une los audios marcados en el orden de la lista, sin huecos. Cada
+      uno se procesa con su recorte actual y con los ajustes del procesado
+      por lote, igual que exportar y dividir. El resultado es un audio
+      nuevo de la lista, seleccionable en el estudio, exportable y
+      divisible como cualquier otro. */
+  async function joinSelected() {
+    const marked = tracksRef.current.filter((t) => joinIds.includes(t.id));
+    if (marked.length < 2) return;
+    // Límite de audios: no tiene sentido procesar si el resultado no cabe.
+    if (tracksRef.current.length + 1 > MAX_FILES) {
+      setNotice(
+        `No cabe el audio unido: la biblioteca ya tiene ${MAX_FILES} audios (máximo ${MAX_FILES}).`,
+      );
+      return;
+    }
+    setProcessing(true);
+    try {
+      const rendered: AudioBuffer[] = [];
+      let done = 0;
+      for (const track of marked) {
+        if (!track.buffer) continue;
+        rendered.push(
+          renderTrack(track.buffer, {
+            start: track.start,
+            end: track.end,
+            volume: batch.volume,
+            speed: batch.speed,
+            fadeIn: batch.fadeIn,
+            fadeOut: batch.fadeOut,
+            normalize: batch.normalize,
+            removeSilence: batch.removeSilence,
+            invert: batch.invert,
+          }),
+        );
+        done += 1;
+        setProgress(`${done}/${marked.length}`);
+      }
+      if (rendered.length < 2) {
+        setNotice("No se pudieron unir los audios marcados.");
+        return;
+      }
+      const joined = await concatBuffers(rendered);
+      // Límite de MB antes de crear el audio nuevo.
+      const estMB =
+        (joined.duration *
+          joined.sampleRate *
+          joined.numberOfChannels *
+          2) /
+        (1024 * 1024);
+      if (totalMB + estMB > MAX_TOTAL_MB) {
+        setNotice(
+          `El audio unido pesaría unos ${estMB.toFixed(0)} MB y el máximo es ${MAX_TOTAL_MB} MB. Une menos audios o recórtalos.`,
+        );
+        return;
+      }
+      const wav = encodeWav(joined);
+      // Nombre único derivado del primer audio marcado, como en la división.
+      const used = new Set(tracksRef.current.map((t) => t.baseName));
+      let baseName = `${marked[0].baseName}-unido`;
+      let n = 2;
+      while (used.has(baseName)) {
+        baseName = `${marked[0].baseName}-unido-${n}`;
+        n += 1;
+      }
+      const track: AudioTrack = {
+        id: nextId(),
+        name: `${baseName}.wav`,
+        baseName,
+        ext: "wav",
+        file: wav,
+        url: URL.createObjectURL(wav),
+        duration: joined.duration,
+        peaks: computePeaks(joined),
+        buffer: joined,
+        start: 0,
+        end: joined.duration,
+        volume: 1,
+        speed: 1,
+      };
+      setTracks((prev) => [...prev, track]);
+      setSelectedId(track.id);
+      setJoinIds([]);
+      setNotice(
+        `«${track.name}» creado: ${marked.length} audios unidos (${formatTime(joined.duration)}).`,
+      );
+    } catch {
+      setNotice("No se pudieron unir los audios.");
+    } finally {
+      setProcessing(false);
+      setProgress("");
+    }
+  }
+
   const totalMB =
     tracks.reduce((n, t) => n + t.file.size, 0) / (1024 * 1024);
 
@@ -428,9 +525,25 @@ export default function Home() {
           Tus audios ({tracks.length}/{MAX_FILES})
           {tracks.length > 0 && ` · ${totalMB.toFixed(1)} MB de ${MAX_TOTAL_MB} MB`}
         </p>
+        {tracks.length > 0 && (
+          <button
+            type="button"
+            onClick={() => void joinSelected()}
+            disabled={joinIds.length < 2 || processing}
+            className="mb-2 w-full rounded-xl bg-cyan-600 px-3 py-2 text-sm font-bold text-white disabled:opacity-40"
+          >
+            Unir seleccionados ({joinIds.length})
+          </button>
+        )}
         <TrackList
           tracks={tracks}
           selectedId={selectedId}
+          joinIds={joinIds}
+          onToggleJoin={(id) =>
+            setJoinIds((prev) =>
+              prev.includes(id) ? prev.filter((j) => j !== id) : [...prev, id],
+            )
+          }
           onSelect={setSelectedId}
           onDelete={deleteTrack}
           onRename={renameTrack}

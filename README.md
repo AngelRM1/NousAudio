@@ -48,6 +48,36 @@ interno y un botón para colapsarla a una barra estrecha. En móvil sigue el
 acordeón apilado (Tus audios → Configuración → Preview) con la barra fija
 inferior.
 
+## Correcciones v1.4 (2026-12-04)
+
+- **Unir audios.** Cada tarjeta tiene una casilla para marcarla y un
+  botón "Unir seleccionados (n)" en "Tus audios" (deshabilitado con
+  menos de 2 marcados). Une los marcados en el orden de la lista, sin
+  huecos: cada uno se procesa con su recorte actual y con los ajustes del
+  procesado por lote, igual que exportar y dividir. Como cada audio puede
+  tener distinto sampleRate y distinto número de canales, todos se
+  remuestrean al mayor sampleRate con OfflineAudioContext y el mono se
+  sube a estéreo duplicando el canal si hace falta. El resultado es un
+  audio nuevo de la lista ("<base>-unido", con -2, -3… si ya existe),
+  seleccionable en el estudio, exportable y divisible como cualquier
+  otro. Antes de crear respeta los límites de la biblioteca (30 audios y
+  500 MB) y avisa con el motivo exacto si no cabe. Al terminar avisa con
+  el nombre, cuántos audios se unieron y la duración total, selecciona el
+  audio unido en el estudio y limpia las marcas.
+- **La grabación de video ya se detiene sola al terminar el audio.**
+  Causa: la grabación solo se detenía en el listener "timeupdate" cuando
+  `currentTime >= fin del recorte`. Cuando el elemento llega al final del
+  archivo dispara "ended" y `currentTime` se congela sin más eventos
+  timeupdate; si el último timeupdate cayó antes del fin, la grabación
+  seguía para siempre — en una prueba real, un video de 6:12 siguió
+  grabando hasta 6:45 con ~35 s de cola en silencio (video final de
+  408,3 s). Ahora el listener "ended" también detiene la grabación, y un
+  vigilante con `setInterval` (500 ms, activo solo mientras se graba)
+  la detiene si el audio terminó o llegó al fin del recorte; el bucle de
+  dibujo con `requestAnimationFrame` no vale como único mecanismo porque
+  se para con la pestaña en segundo plano. `stopRecording()` es
+  idempotente y limpia el intervalo al detener y al desmontar.
+
 ## Correcciones v1.3 (2026-12-03)
 
 Encontradas en la prueba de regresión en vivo del 2026-12-02:

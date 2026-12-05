@@ -235,6 +235,11 @@ export default function VideoStudio({
   const recorderRef = useRef<MediaRecorder | null>(null);
   const chunksRef = useRef<Blob[]>([]);
   const recTimerRef = useRef<number | null>(null);
+  /** Vigilante de la grabación: mientras se graba, cada 500 ms comprueba
+      si el audio terminó. El bucle de dibujo usa requestAnimationFrame,
+      que se para con la pestaña en segundo plano, así que no vale como
+      único mecanismo de parada. */
+  const recWatchRef = useRef<number | null>(null);
   const stateRef = useRef({
     preset,
     customBgs,
@@ -561,6 +566,7 @@ export default function VideoStudio({
     return () => {
       audioRef.current?.pause();
       if (recTimerRef.current) window.clearInterval(recTimerRef.current);
+      if (recWatchRef.current) window.clearInterval(recWatchRef.current);
     };
   }, []);
 
@@ -578,7 +584,16 @@ export default function VideoStudio({
         announcePlayStarted("studio");
       });
       audio.addEventListener("pause", () => setPlaying(false));
-      audio.addEventListener("ended", () => setPlaying(false));
+      audio.addEventListener("ended", () => {
+        setPlaying(false);
+        // La grabación solo se detenía en "timeupdate": cuando el
+        // elemento llega al final del archivo dispara "ended" y
+        // currentTime se congela sin más timeupdate, así que si el último
+        // timeupdate cayó antes del fin del recorte, la grabación seguía
+        // para siempre (en una prueba real, un video de 6:12 siguió
+        // grabando hasta 6:45 con ~35 s de cola en silencio).
+        if (recorderRef.current?.state === "recording") stopRecording();
+      });
       audio.addEventListener("timeupdate", () => {
         const { start, end } = trimRef.current;
         if (audio.currentTime >= end) {
@@ -682,11 +697,26 @@ export default function VideoStudio({
     setRecTime(0);
     setRecording(true);
     recTimerRef.current = window.setInterval(() => setRecTime((s) => s + 1), 1000);
+    // Vigilante: detiene la grabación en cuanto el audio termina, aunque
+    // no lleguen más eventos timeupdate (pestaña en segundo plano, último
+    // timeupdate antes del fin del recorte, etc.).
+    if (recWatchRef.current) window.clearInterval(recWatchRef.current);
+    recWatchRef.current = window.setInterval(() => {
+      const audio = audioRef.current;
+      if (!audio) return;
+      const { end } = trimRef.current;
+      if (audio.ended || audio.currentTime >= end) stopRecording();
+    }, 500);
   }
 
+  /** Idempotente: se puede llamar varias veces (desde "ended", desde el
+      vigilante, desde el botón) sin detener dos veces ni dejar intervalos
+      corriendo. */
   function stopRecording() {
     if (recTimerRef.current) window.clearInterval(recTimerRef.current);
     recTimerRef.current = null;
+    if (recWatchRef.current) window.clearInterval(recWatchRef.current);
+    recWatchRef.current = null;
     if (recorderRef.current?.state === "recording") recorderRef.current.stop();
     recorderRef.current = null;
     setRecording(false);

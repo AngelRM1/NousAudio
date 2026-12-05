@@ -234,6 +234,48 @@ export function splitBuffer(buffer: AudioBuffer, minutes: number): AudioBuffer[]
   return parts;
 }
 
+/** Concatena varios AudioBuffer en uno solo, sin huecos, en el orden
+    dado. Cada buffer se remuestrea al mayor sampleRate de todos con
+    OfflineAudioContext; si alguno es mono y otro estéreo, la salida es
+    estéreo y el canal mono se duplica en los dos canales. */
+export async function concatBuffers(buffers: AudioBuffer[]): Promise<AudioBuffer> {
+  if (buffers.length === 0) throw new Error("sin buffers");
+  const sr = Math.max(...buffers.map((b) => b.sampleRate));
+  const outChannels = Math.max(...buffers.map((b) => b.numberOfChannels));
+  // Remuestreo al sampleRate común (OfflineAudioContext remuestrea al
+  // reproducir el buffer a otra frecuencia de muestreo).
+  const resampled: AudioBuffer[] = [];
+  for (const buf of buffers) {
+    if (buf.sampleRate === sr) {
+      resampled.push(buf);
+      continue;
+    }
+    const len = Math.max(
+      1,
+      Math.ceil((buf.length * sr) / buf.sampleRate),
+    );
+    const off = new OfflineAudioContext(buf.numberOfChannels, len, sr);
+    const src = off.createBufferSource();
+    src.buffer = buf;
+    src.connect(off.destination);
+    src.start(0);
+    resampled.push(await off.startRendering());
+  }
+  const totalLen = resampled.reduce((n, b) => n + b.length, 0);
+  const ctx = getAudioContext();
+  const out = ctx.createBuffer(outChannels, totalLen, sr);
+  let pos = 0;
+  for (const buf of resampled) {
+    for (let c = 0; c < outChannels; c++) {
+      // Si el buffer es mono, su canal 0 se duplica en los dos canales.
+      const src = buf.getChannelData(Math.min(c, buf.numberOfChannels - 1));
+      out.getChannelData(c).set(src, pos);
+    }
+    pos += buf.length;
+  }
+  return out;
+}
+
 /** Codifica un AudioBuffer como WAV PCM de 16 bits sin pérdida. */
 export function encodeWav(buffer: AudioBuffer): Blob {
   const numCh = buffer.numberOfChannels;
