@@ -1,9 +1,179 @@
 @import "tailwindcss";
 
+/* Sistema de diseño v1.5 (referencia: Stitch Loop, Google Labs).
+   Modo claro, grises, pastillas negras, mono en mayúsculas, radios
+   grandes, estudio oscuro de contraste. Solo visual: no cambia ninguna
+   función, texto de contenido ni flujo. */
+@theme {
+  --color-na-page: #e5e6e7;
+  --color-na-card: #f4f4f4;
+  --color-na-ink: #111111;
+  --color-na-muted: #55585d;
+  --color-na-faint: #5f6266;
+  --color-na-line: #e0e1e2;
+  --color-na-cyan: #72dde9;
+  --color-na-cyan-deep: #0891b2;
+  --color-na-dark: #0b0e14;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Code", Menlo, Consolas,
+    "Liberation Mono", monospace;
+}
+
+body {
+  background: linear-gradient(180deg, #e9eaeb 0%, #e5e6e7 35%, #e3e4e5 100%);
+  color: #111111;
+}
+
 /* Anti-flash móvil: el script en layout.tsx marca <html> con
    .na-mobile antes del primer pintado; la rama de escritorio queda oculta
    hasta que React monta el acordeón. page.tsx sincroniza la clase al
    cambiar el tamaño de la ventana. */
 html.na-mobile .na-desktop-root {
   display: none !important;
+}
+
+/* Eyebrow: mono en mayúsculas con tracking amplio — el rasgo más
+   distintivo del sistema. Se aplica a etiquetas de sección, botones,
+   métricas y contadores; el texto subyacente no cambia, solo su
+   presentación (text-transform). */
+.na-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  line-height: 1.5;
+}
+
+/* Pastillas: acciones principales negras con texto blanco, secundarias
+   blancas con texto negro, acento cian y peligro rojo. Sin bordes. */
+.na-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.65rem 1.35rem;
+  border-radius: 9999px;
+  border: none;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  text-decoration: none;
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
+}
+.na-btn:hover {
+  opacity: 0.85;
+}
+.na-btn:active {
+  transform: scale(0.98);
+}
+.na-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.na-btn:focus-visible {
+  outline: 2px solid var(--color-na-cyan-deep);
+  outline-offset: 2px;
+}
+.na-btn-primary {
+  background: #111111;
+  color: #ffffff;
+}
+.na-btn-secondary {
+  background: #ffffff;
+  color: #111111;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+.na-btn-cyan {
+  background: #72dde9;
+  color: #111111;
+}
+.na-btn-danger {
+  background: #dc2626;
+  color: #ffffff;
+}
+
+/* Pastilla estática (insignias, contadores). */
+.na-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.35rem 1rem;
+  border-radius: 9999px;
+  background: #ffffff;
+  color: #111111;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Chips seleccionables sobre fondo claro; el activo lleva el cian. */
+.na-chip-l {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 36px;
+  padding: 0.4rem 1rem;
+  border-radius: 9999px;
+  background: #ffffff;
+  color: #111111;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  transition: background 0.15s ease;
+}
+.na-chip-l:hover {
+  background: #e9fbfd;
+}
+.na-chip-l-on {
+  background: #72dde9;
+  color: #111111;
+}
+.na-chip-l-on:hover {
+  background: #72dde9;
+}
+
+/* Chips seleccionables sobre el bloque oscuro del estudio. */
+.na-chip-d {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 36px;
+  padding: 0.4rem 1rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.85);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  border: none;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.na-chip-d:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+.na-chip-d-on {
+  background: #72dde9;
+  color: #111111;
+}
+.na-chip-d-on:hover {
+  background: #72dde9;
 }

@@ -34,11 +34,11 @@ function Waveform({
     const w = canvas.width;
     const h = canvas.height;
     ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = "#e2e8f0";
+    ctx.fillStyle = "#e7e8e9";
     ctx.fillRect(0, 0, w, h);
     const startX = (track.start / track.duration) * w;
     const endX = (track.end / track.duration) * w;
-    ctx.fillStyle = "#a5f3fc";
+    ctx.fillStyle = "#b8eff5";
     ctx.fillRect(startX, 0, Math.max(1, endX - startX), h);
     ctx.fillStyle = "#0891b2";
     const mid = h / 2;
@@ -302,10 +302,8 @@ function TrackRow({
 
   return (
     <article
-      className={`rounded-xl border p-3 ${
-        selected
-          ? "border-cyan-500 bg-cyan-50/60"
-          : "border-slate-200 bg-white"
+      className={`rounded-[20px] p-4 ${
+        selected ? "bg-[#e9fbfd] ring-2 ring-na-cyan" : "bg-white"
       }`}
     >
       <div className="flex items-start gap-2">
@@ -325,7 +323,7 @@ function TrackRow({
           type="button"
           onClick={togglePlay}
           aria-label={playing ? "Pausar" : "Reproducir"}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-cyan-600 text-base text-white"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#111] text-base text-white"
         >
           {playing ? "❚❚" : "▶"}
         </button>
@@ -341,9 +339,9 @@ function TrackRow({
             onClick={onSelect}
             aria-label="Nombre del audio"
             title={track.name}
-            className="w-full truncate rounded-md border border-transparent bg-transparent px-1 py-0.5 text-sm font-bold text-slate-900 hover:border-slate-200 focus:border-cyan-500 focus:outline-none"
+            className="w-full truncate rounded-md border border-transparent bg-transparent px-1 py-0.5 text-sm font-bold text-na-ink hover:border-na-line focus:border-[#0891b2] focus:outline-none"
           />
-          <p className="px-1 text-xs text-slate-500">
+          <p className="px-1 font-mono text-[11px] uppercase tracking-[0.14em] text-na-muted">
             {formatTime(track.duration)} · {formatTime(track.end - track.start)}{" "}
             seleccionados
           </p>
@@ -352,7 +350,7 @@ function TrackRow({
           type="button"
           onClick={onDelete}
           aria-label={`Eliminar ${track.name}`}
-          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-lg text-slate-400 hover:bg-red-50 hover:text-red-600"
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-lg text-na-faint hover:bg-red-50 hover:text-red-600"
         >
           ×
         </button>
@@ -371,7 +369,7 @@ function TrackRow({
       </div>
 
       <div className="mt-2 flex items-center gap-2 text-xs">
-        <label className="flex items-center gap-1 text-slate-600">
+        <label className="flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.14em] text-na-muted">
           Inicio
           <input
             value={startText}
@@ -381,10 +379,10 @@ function TrackRow({
               if (e.key === "Enter") (e.target as HTMLInputElement).blur();
             }}
             aria-label="Inicio del recorte"
-            className="w-14 rounded-md border border-slate-300 px-1.5 py-1 text-center font-mono text-slate-900"
+            className="w-16 rounded-full border border-na-line bg-white px-2 py-1 text-center font-mono text-na-ink"
           />
         </label>
-        <label className="flex items-center gap-1 text-slate-600">
+        <label className="flex items-center gap-1 font-mono text-[11px] uppercase tracking-[0.14em] text-na-muted">
           Fin
           <input
             value={endText}
@@ -394,10 +392,10 @@ function TrackRow({
               if (e.key === "Enter") (e.target as HTMLInputElement).blur();
             }}
             aria-label="Fin del recorte"
-            className="w-14 rounded-md border border-slate-300 px-1.5 py-1 text-center font-mono text-slate-900"
+            className="w-16 rounded-full border border-na-line bg-white px-2 py-1 text-center font-mono text-na-ink"
           />
         </label>
-        <span className="ml-auto text-slate-400">
+        <span className="ml-auto font-mono text-[11px] text-na-faint">
           {track.speed !== 1 ? `${track.speed}x` : ""}
         </span>
       </div>
@@ -428,13 +426,13 @@ export default function TrackList({
 }) {
   if (tracks.length === 0) {
     return (
-      <p className="rounded-xl bg-slate-50 px-4 py-6 text-center text-sm text-slate-500">
+      <p className="rounded-[20px] bg-white px-4 py-6 text-center text-sm text-na-muted">
         Todavía no hay audios. Sube uno o graba tu voz para empezar.
       </p>
     );
   }
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-4">
       {tracks.map((track) => (
         <TrackRow
           key={track.id}

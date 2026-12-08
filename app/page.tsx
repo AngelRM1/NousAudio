@@ -54,26 +54,26 @@ function MobileSection({
   children: React.ReactNode;
 }) {
   return (
-    <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <section className="overflow-hidden rounded-[24px] bg-na-card">
       <button
         type="button"
         onClick={onToggle}
         aria-expanded={open}
         className="flex w-full items-center justify-between gap-2 px-4 py-3 text-left"
       >
-        <span className="text-base font-bold text-slate-900">{title}</span>
+        <span className="na-eyebrow text-na-ink">{title}</span>
         <span className="flex shrink-0 items-center gap-2">
           {badge && (
-            <span className="rounded-full bg-cyan-100 px-2 py-0.5 text-xs font-bold text-cyan-800">
+            <span className="rounded-full bg-na-cyan px-2 py-0.5 font-mono text-[11px] font-semibold text-[#111]">
               {badge}
             </span>
           )}
-          <span className="text-lg leading-none text-slate-500" aria-hidden>
+          <span className="text-lg leading-none text-na-muted" aria-hidden>
             {open ? "▾" : "▸"}
           </span>
         </span>
       </button>
-      {open && <div className="border-t border-slate-100">{children}</div>}
+      {open && <div className="border-t border-na-line">{children}</div>}
     </section>
   );
 }
@@ -499,11 +499,11 @@ export default function Home() {
     tracks.reduce((n, t) => n + t.file.size, 0) / (1024 * 1024);
 
   const leftPanel = (
-    <div className="flex flex-col gap-4 p-4">
+    <div className="flex flex-col gap-6 p-5">
       <UploadArea onFiles={(files) => void addFiles(files)} onRecorded={(b) => void addRecording(b)} />
       {selectedTrack && (
         <div>
-          <p className="text-xs font-bold text-slate-700">
+          <p className="na-eyebrow text-na-ink">
             Recorte rápido: {selectedTrack.baseName}
           </p>
           <div className="mt-1 flex flex-wrap gap-1">
@@ -512,7 +512,7 @@ export default function Home() {
                 key={s.label}
                 type="button"
                 onClick={() => trimSelectedTo(s.seconds)}
-                className="rounded-lg bg-slate-100 px-3 py-1.5 text-sm font-bold text-slate-700 hover:bg-cyan-100"
+                className="na-chip-l"
               >
                 {s.label}
               </button>
@@ -521,7 +521,7 @@ export default function Home() {
         </div>
       )}
       <div>
-        <p className="mb-2 text-xs font-bold text-slate-700">
+        <p className="na-eyebrow mb-2 text-na-ink">
           Tus audios ({tracks.length}/{MAX_FILES})
           {tracks.length > 0 && ` · ${totalMB.toFixed(1)} MB de ${MAX_TOTAL_MB} MB`}
         </p>
@@ -530,7 +530,7 @@ export default function Home() {
             type="button"
             onClick={() => void joinSelected()}
             disabled={joinIds.length < 2 || processing}
-            className="mb-2 w-full rounded-xl bg-cyan-600 px-3 py-2 text-sm font-bold text-white disabled:opacity-40"
+            className="na-btn na-btn-primary mb-2 w-full"
           >
             Unir seleccionados ({joinIds.length})
           </button>
@@ -582,30 +582,29 @@ export default function Home() {
 
   return (
     <div className="min-h-screen">
-      <header className="flex flex-wrap items-center gap-3 border-b border-slate-200 bg-white px-4 py-3">
-        <div className="min-w-0 flex-1">
-          <h1 className="text-2xl font-black tracking-tight text-slate-900">
-            NousAudio <span className="text-base font-bold italic text-cyan-700">por NousLogic</span>
-          </h1>
-          <p className="text-xs text-slate-500">
-            La razón ordena el cosmos. Editor de audio y audio a video, 100% en
-            tu navegador.
-          </p>
-        </div>
-        <span className="rounded-full bg-cyan-100 px-3 py-1 text-xs font-bold text-cyan-800">
-          {tracks.length} {tracks.length === 1 ? "audio" : "audios"}
-        </span>
-        <Donations />
+      <header className="px-4 pb-2 pt-10 text-center">
+        <h1 className="text-3xl font-semibold tracking-tight text-na-ink">
+          NousAudio <span className="text-xl font-medium italic text-na-muted">por NousLogic</span>
+        </h1>
+        <p className="mx-auto mt-2 max-w-xl text-sm text-na-muted">
+          La razón ordena el cosmos. Editor de audio y audio a video, 100% en
+          tu navegador.
+        </p>
+        <p className="mt-4">
+          <span className="na-chip">
+            {tracks.length} {tracks.length === 1 ? "audio" : "audios"}
+          </span>
+        </p>
       </header>
 
       {notice && (
-        <div className="mx-4 mt-3 flex items-start justify-between gap-3 rounded-xl bg-cyan-50 px-4 py-2.5 text-sm text-cyan-900">
+        <div className="mx-4 mt-4 flex items-center justify-between gap-3 rounded-full bg-white px-5 py-3 text-sm text-na-ink">
           <span>{notice}</span>
           <button
             type="button"
             onClick={() => setNotice(null)}
             aria-label="Cerrar aviso"
-            className="text-lg leading-none text-cyan-700"
+            className="text-lg leading-none text-na-muted"
           >
             ×
           </button>
@@ -615,23 +614,23 @@ export default function Home() {
       {/* Escritorio: rejilla de 3 columnas, cada sección ocupa solo su
           espacio, sin superponerse: Tus audios | Estudio | Configuración.
           Los paneles laterales se colapsan a una barra estrecha. */}
-      <main className="na-desktop-root mx-auto max-w-[1600px] px-4 pb-10 pt-4">
+      <main className="na-desktop-root mx-auto max-w-[1200px] px-4 pb-16 pt-8">
         <div
-          className="grid items-start gap-4"
+          className="grid items-start gap-6"
           style={{
-            gridTemplateColumns: `${leftOpen ? 340 : 48}px minmax(0, 1fr) ${rightOpen ? 320 : 48}px`,
+            gridTemplateColumns: `${leftOpen ? 300 : 48}px minmax(0, 1fr) ${rightOpen ? 300 : 48}px`,
           }}
         >
-          <aside className="sticky top-4 max-h-[calc(100vh-2rem)] overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <aside className="sticky top-4 max-h-[calc(100vh-2rem)] overflow-y-auto rounded-[28px] bg-na-card">
             {leftOpen ? (
               <>
-                <div className="flex items-center justify-between border-b border-slate-100 px-4 pt-3">
-                  <h2 className="text-base font-bold text-slate-900">Tus audios</h2>
+                <div className="flex items-center justify-between border-b border-na-line px-5 pt-4">
+                  <h2 className="na-eyebrow text-na-ink">Tus audios</h2>
                   <button
                     type="button"
                     onClick={() => setLeftOpen(false)}
                     aria-label="Colapsar Tus audios"
-                    className="rounded-full px-2 py-1 text-sm font-bold text-slate-500 hover:bg-slate-100"
+                    className="rounded-full px-2 py-1 text-sm font-bold text-na-muted hover:bg-white"
                   >
                     ◀
                   </button>
@@ -644,7 +643,7 @@ export default function Home() {
                   type="button"
                   onClick={() => setLeftOpen(true)}
                   aria-label="Mostrar Tus audios"
-                  className="[writing-mode:vertical-rl] rounded-full bg-white px-2 py-3 text-xs font-bold text-slate-700 shadow ring-1 ring-slate-200"
+                  className="[writing-mode:vertical-rl] rounded-full bg-white px-2 py-3 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-na-ink ring-1 ring-na-line"
                 >
                   Tus audios ▶
                 </button>
@@ -652,12 +651,10 @@ export default function Home() {
             )}
           </aside>
 
-          <section className="min-w-0 rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <div className="border-b border-slate-100 px-4 py-3">
-              <h2 className="text-base font-bold text-slate-900">
-                Estudio Audio a Video
-              </h2>
-              <p className="text-xs text-slate-500">
+          <section className="min-w-0 rounded-[28px] bg-na-dark text-white">
+            <div className="border-b border-white/10 px-5 py-4">
+              <h2 className="na-eyebrow text-white">Estudio Audio a Video</h2>
+              <p className="mt-1 text-xs text-white/60">
                 Vista previa en vivo con sonido. Graba el video en tiempo real
                 mientras suena el audio.
               </p>
@@ -665,16 +662,16 @@ export default function Home() {
             {preview}
           </section>
 
-          <aside className="sticky top-4 max-h-[calc(100vh-2rem)] overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <aside className="sticky top-4 max-h-[calc(100vh-2rem)] overflow-y-auto rounded-[28px] bg-na-card">
             {rightOpen ? (
               <>
-                <div className="flex items-center justify-between border-b border-slate-100 px-4 pt-3">
-                  <h2 className="text-base font-bold text-slate-900">Configuración</h2>
+                <div className="flex items-center justify-between border-b border-na-line px-5 pt-4">
+                  <h2 className="na-eyebrow text-na-ink">Configuración</h2>
                   <button
                     type="button"
                     onClick={() => setRightOpen(false)}
                     aria-label="Colapsar Configuración"
-                    className="rounded-full px-2 py-1 text-sm font-bold text-slate-500 hover:bg-slate-100"
+                    className="rounded-full px-2 py-1 text-sm font-bold text-na-muted hover:bg-white"
                   >
                     ▶
                   </button>
@@ -687,7 +684,7 @@ export default function Home() {
                   type="button"
                   onClick={() => setRightOpen(true)}
                   aria-label="Mostrar Configuración"
-                  className="[writing-mode:vertical-rl] rounded-full bg-white px-2 py-3 text-xs font-bold text-slate-700 shadow ring-1 ring-slate-200"
+                  className="[writing-mode:vertical-rl] rounded-full bg-white px-2 py-3 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-na-ink ring-1 ring-na-line"
                 >
                   ◀ Configuración
                 </button>
@@ -728,7 +725,7 @@ export default function Home() {
           >
             {preview}
           </MobileSection>
-          <p className="px-1 text-center text-xs text-slate-400">
+          <p className="na-eyebrow px-1 text-center text-na-faint">
             NousAudio v1 · La exportación es solo WAV sin pérdida; la
             conversión a MP3 llega en la v2.
           </p>
@@ -737,11 +734,11 @@ export default function Home() {
 
       {/* Barra fija inferior en móvil con las acciones principales. */}
       {isMobile && (
-        <div className="fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-slate-200 bg-white px-3 py-3 shadow-[0_-4px_16px_rgba(0,0,0,0.08)]">
+        <div className="fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-na-line bg-[#f2f2f2] px-3 py-3">
           <button
             type="button"
             onClick={() => setMobileSection("audios")}
-            className="flex-1 rounded-xl bg-slate-900 px-3 py-2.5 text-sm font-bold text-white"
+            className="na-btn na-btn-primary flex-1"
           >
             Añadir
           </button>
@@ -749,19 +746,30 @@ export default function Home() {
             type="button"
             onClick={() => void exportZip()}
             disabled={tracks.length === 0 || processing}
-            className="flex-1 rounded-xl bg-cyan-600 px-3 py-2.5 text-sm font-bold text-white disabled:opacity-40"
+            className="na-btn na-btn-primary flex-1"
           >
             Exportar ZIP
           </button>
           <button
             type="button"
             onClick={() => setMobileSection("preview")}
-            className="flex-1 rounded-xl border border-slate-300 px-3 py-2.5 text-sm font-bold text-slate-800"
+            className="na-btn na-btn-secondary flex-1"
           >
             A video
           </button>
         </div>
       )}
+
+      {/* Pie de página (solo escritorio): donaciones y nota de la versión. */}
+      <footer className="na-desktop-root mx-auto max-w-[1200px] px-4 pb-12 pt-2 text-center">
+        <div className="flex justify-center">
+          <Donations />
+        </div>
+        <p className="na-eyebrow mt-6 text-na-faint">
+          NousAudio v1 · La exportación es solo WAV sin pérdida; la
+          conversión a MP3 llega en la v2.
+        </p>
+      </footer>
     </div>
   );
 }

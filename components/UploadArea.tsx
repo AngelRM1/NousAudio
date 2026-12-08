@@ -84,16 +84,16 @@ export default function UploadArea({
           const files = Array.from(e.dataTransfer.files);
           if (files.length > 0) onFiles(files);
         }}
-        className={`cursor-pointer rounded-xl border-2 border-dashed px-4 py-6 text-center transition ${
+        className={`cursor-pointer rounded-[20px] border-2 border-dashed px-4 py-8 text-center transition ${
           dragOver
-            ? "border-cyan-500 bg-cyan-50"
-            : "border-slate-300 bg-slate-50 hover:border-cyan-400"
+            ? "border-na-cyan bg-[#eefcfd]"
+            : "border-[#c9cacb] bg-[#f5f5f5] hover:border-na-cyan"
         }`}
       >
-        <p className="text-sm font-bold text-slate-800">
+        <p className="text-[15px] font-semibold text-na-ink">
           Arrastra tus audios aquí o toca para elegirlos
         </p>
-        <p className="mt-1 text-xs text-slate-500">
+        <p className="mt-1 text-xs text-na-muted">
           MP3, WAV, OGG, M4A y más. También puedes soltar un video MP4 y se
           extrae su audio.
         </p>
@@ -116,7 +116,7 @@ export default function UploadArea({
           <button
             type="button"
             onClick={stopRecording}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-bold text-white"
+            className="na-btn na-btn-danger w-full"
           >
             <span className="inline-block h-2.5 w-2.5 animate-pulse rounded-full bg-white" />
             Detener grabación · {formatTime(recSeconds)}
@@ -125,7 +125,7 @@ export default function UploadArea({
           <button
             type="button"
             onClick={startRecording}
-            className="w-full rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white"
+            className="na-btn na-btn-primary w-full"
           >
             Grabar voz con el micrófono
           </button>

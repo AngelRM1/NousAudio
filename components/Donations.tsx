@@ -10,14 +10,14 @@ export default function Donations() {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="rounded-full border border-slate-300 px-3 py-1.5 text-xs font-bold text-slate-700 hover:border-cyan-500 hover:text-cyan-700"
+        className="na-btn na-btn-secondary"
       >
         Apoya NousAudio
       </button>
       {open && (
-        <div className="absolute right-0 top-full z-30 mt-2 w-72 rounded-2xl border border-slate-200 bg-white p-4 shadow-xl">
-          <p className="text-sm font-bold text-slate-900">Apoya NousAudio</p>
-          <p className="mt-1 text-xs text-slate-500">
+        <div className="absolute right-0 top-full z-30 mt-2 w-72 rounded-[24px] bg-white p-5 shadow-[0_12px_40px_rgba(0,0,0,0.10)]">
+          <p className="na-eyebrow text-na-ink">Apoya NousAudio</p>
+          <p className="mt-1 text-xs text-na-muted">
             Donaciones voluntarias. No bloquean ninguna función.
           </p>
           <div className="mt-3 flex flex-col gap-2 text-sm">
@@ -25,7 +25,7 @@ export default function Donations() {
               href="https://paypal.me/engelarm"
               target="_blank"
               rel="noreferrer"
-              className="rounded-lg bg-slate-900 px-3 py-2 text-center font-bold text-white"
+              className="na-btn na-btn-primary w-full"
             >
               PayPal
             </a>
@@ -33,7 +33,7 @@ export default function Donations() {
               href="https://buymeacoffee.com/engelarm"
               target="_blank"
               rel="noreferrer"
-              className="rounded-lg bg-amber-400 px-3 py-2 text-center font-bold text-slate-900"
+              className="na-btn w-full bg-amber-400 text-[#111]"
             >
               Buy Me a Coffee
             </a>
@@ -41,7 +41,7 @@ export default function Donations() {
               href="https://nouslogic.xyz/dona-un-cafe"
               target="_blank"
               rel="noreferrer"
-              className="rounded-lg border border-slate-300 px-3 py-2 text-center font-bold text-slate-800"
+              className="na-btn na-btn-secondary w-full"
             >
               nouslogic.xyz/dona-un-cafe
             </a>

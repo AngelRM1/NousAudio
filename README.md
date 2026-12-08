@@ -48,6 +48,45 @@ interno y un botón para colapsarla a una barra estrecha. En móvil sigue el
 acordeón apilado (Tus audios → Configuración → Preview) con la barra fija
 inferior.
 
+## Rediseño v1.5 (2026-12-08)
+
+Solo visual: no cambia ninguna función, texto de contenido, flujo ni
+comportamiento. Referencia: la página "Stitch Loop" de Google Labs.
+
+- **Modo claro:** fondo de página gris muy claro `#E5E6E7` con un degradado
+  sutil, tarjetas casi blancas `#F2F2F2`–`#F5F5F5`, texto casi negro
+  `#111111` y texto secundario gris oscuro. Sin sombras duras: la
+  profundidad viene del contraste tonal entre tarjetas y fondo, más una
+  sombra suave en las pastillas blancas.
+- **Botones:** pastillas negras totalmente redondeadas (~44 px de alto)
+  con texto blanco para las acciones principales (Subir, Grabar video,
+  Descargar, Unir seleccionados, Exportar); pastillas blancas con texto
+  negro para las secundarias. Sin bordes visibles.
+- **Acento cian:** brillo cian-turquesa `#72DDE9` con moderación — estados
+  activos (chips y tarjeta seleccionada), tiradores de recorte, barra de
+  progreso del estudio y detalles de los visualizadores.
+- **Tipografía:** sans geométrica del sistema para títulos y cuerpo
+  (títulos en peso medio, sin descargar fuentes externas para no romper
+  el export estático offline); monoespaciada en mayúsculas, con tracking
+  amplio, a 11–13 px para todas las etiquetas de sección, botones,
+  métricas y contadores (p. ej. "TUS AUDIOS", "ESTUDIO", "2/30 · 10,5 MB
+  DE 500 MB"). Es el rasgo más distintivo del diseño.
+- **Formas:** geometría muy redondeada — tarjetas con radio de 20–28 px,
+  pastillas totalmente redondeadas, chips como pastillas blancas.
+- **Espaciado:** mucho aire; contenido centrado en columna de 1200 px
+  como máximo; secciones separadas por huecos verticales grandes.
+- **Estudio oscuro de contraste:** el estudio Audio a Video es un bloque
+  oscuro (fondo casi negro azulado, texto blanco, tarjetas claras dentro)
+  y el resto de la página queda claro. La onda, los visualizadores y la
+  vista previa del video siguen viéndose sobre el bloque oscuro.
+- **Cabecera:** minimalista y centrada (nombre, lema y contador de
+  audios), sin menú; las donaciones pasaron al pie de página, con los
+  mismos enlaces y textos.
+- **Contraste verificado:** texto secundario `#55585D` (5,7:1) y texto
+  tenue `#5F6266` (4,9:1) sobre el fondo claro; blanco sobre el bloque
+  oscuro 19,3:1; negro sobre cian 11,9:1. No quedan textos claros sobre
+  fondo claro ni oscuros sobre fondo oscuro.
+
 ## Correcciones v1.4 (2026-12-04)
 
 - **Unir audios.** Cada tarjeta tiene una casilla para marcarla y un

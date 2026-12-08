@@ -22,9 +22,9 @@ function Slider({
 }) {
   return (
     <label className="block">
-      <span className="flex justify-between text-sm font-semibold text-slate-800">
+      <span className="flex justify-between text-sm font-semibold text-na-ink">
         {label}
-        <span className="font-mono text-slate-500">{display}</span>
+        <span className="font-mono text-na-muted">{display}</span>
       </span>
       <input
         type="range"
@@ -49,7 +49,7 @@ function Check({
   onChange: (v: boolean) => void;
 }) {
   return (
-    <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-800">
+    <label className="flex cursor-pointer items-center gap-2 text-sm text-na-ink">
       <input
         type="checkbox"
         checked={checked}
@@ -98,10 +98,10 @@ export default function SettingsPanelContent({
     : "";
 
   return (
-    <div className="flex flex-col gap-5 p-4">
+    <div className="flex flex-col gap-6 p-5">
       <section>
-        <h3 className="text-sm font-bold text-slate-900">Procesado por lote</h3>
-        <p className="mt-0.5 text-xs text-slate-500">
+        <h3 className="na-eyebrow text-na-ink">Procesado por lote</h3>
+        <p className="mt-0.5 text-xs text-na-muted">
           Se aplica al exportar. “Aplicar en lote” también actualiza el volumen
           y la velocidad de cada audio.
         </p>
@@ -159,14 +159,14 @@ export default function SettingsPanelContent({
               onChange={(v) => onBatchChange({ invert: v })}
             />
           </div>
-          <label className="block text-sm font-semibold text-slate-800">
+          <label className="block text-sm font-semibold text-na-ink">
             Dividir en partes de
             <select
               value={batch.splitMinutes}
               onChange={(e) =>
                 onBatchChange({ splitMinutes: Number(e.target.value) })
               }
-              className="ml-2 rounded-md border border-slate-300 px-2 py-1 text-sm"
+              className="ml-2 rounded-full border border-na-line bg-white px-3 py-1 text-sm"
             >
               <option value={0}>No dividir</option>
               <option value={1}>1 minuto</option>
@@ -176,7 +176,7 @@ export default function SettingsPanelContent({
               <option value={10}>10 minutos</option>
             </select>
           </label>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-na-muted">
             La velocidad en la vista previa conserva el tono (playbackRate con
             preservesPitch). En la exportación WAV el cambio de velocidad se
             hace por remuestreo y sí cambia el tono.
@@ -185,53 +185,53 @@ export default function SettingsPanelContent({
             type="button"
             onClick={onApplyBatch}
             disabled={!hasTracks || processing}
-            className="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-40"
+            className="na-btn na-btn-primary w-full"
           >
             Aplicar en lote
           </button>
         </div>
       </section>
 
-      <section className="border-t border-slate-100 pt-4">
-        <h3 className="text-sm font-bold text-slate-900">Renombrar por lote</h3>
+      <section className="border-t border-na-line pt-5">
+        <h3 className="na-eyebrow text-na-ink">Renombrar por lote</h3>
         <div className="mt-3 flex flex-col gap-2">
-          <label className="text-xs font-semibold text-slate-600">
+          <label className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-na-muted">
             Patrón (usa {"{n}"} para el número)
             <input
               value={renamePattern}
               onChange={(e) => onRenameChange(e.target.value, renamePrefix)}
               placeholder="audio-{n}"
-              className="mt-1 w-full rounded-md border border-slate-300 px-2 py-1.5 text-sm text-slate-900"
+              className="mt-1 w-full rounded-full border border-na-line bg-white px-3 py-1.5 text-sm text-na-ink"
             />
           </label>
-          <label className="text-xs font-semibold text-slate-600">
+          <label className="font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-na-muted">
             Prefijo
             <input
               value={renamePrefix}
               onChange={(e) => onRenameChange(renamePattern, e.target.value)}
               placeholder="podcast"
-              className="mt-1 w-full rounded-md border border-slate-300 px-2 py-1.5 text-sm text-slate-900"
+              className="mt-1 w-full rounded-full border border-na-line bg-white px-3 py-1.5 text-sm text-na-ink"
             />
           </label>
           {preview && (
-            <p className="text-xs text-slate-500">
-              Ejemplo: <span className="font-mono text-slate-700">{preview}</span>
+            <p className="text-xs text-na-muted">
+              Ejemplo: <span className="font-mono text-na-ink">{preview}</span>
             </p>
           )}
           <button
             type="button"
             onClick={onBatchRename}
             disabled={!hasTracks || processing}
-            className="rounded-xl bg-cyan-600 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-40"
+            className="na-btn na-btn-primary w-full"
           >
             Renombrar todos
           </button>
         </div>
       </section>
 
-      <section className="border-t border-slate-100 pt-4">
-        <h3 className="text-sm font-bold text-slate-900">Exportar</h3>
-        <p className="mt-0.5 text-xs text-slate-500">
+      <section className="border-t border-na-line pt-5">
+        <h3 className="na-eyebrow text-na-ink">Exportar</h3>
+        <p className="mt-0.5 text-xs text-na-muted">
           La v1 exporta solo en WAV sin pérdida. La conversión a MP3 llega en
           la v2.
         </p>
@@ -240,7 +240,7 @@ export default function SettingsPanelContent({
             type="button"
             onClick={onExportOne}
             disabled={!hasTracks || processing}
-            className="rounded-xl bg-cyan-600 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-40"
+            className="na-btn na-btn-primary w-full"
           >
             Exportar WAV del seleccionado
           </button>
@@ -248,7 +248,7 @@ export default function SettingsPanelContent({
             type="button"
             onClick={onExportZip}
             disabled={!hasTracks || processing}
-            className="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-40"
+            className="na-btn na-btn-primary w-full"
           >
             Exportar todos en ZIP
           </button>
@@ -256,19 +256,19 @@ export default function SettingsPanelContent({
             type="button"
             onClick={onSplit}
             disabled={!hasTracks || processing || batch.splitMinutes === 0}
-            className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-bold text-slate-800 disabled:opacity-40"
+            className="na-btn na-btn-secondary w-full"
           >
             Dividir seleccionado en partes
           </button>
           {processing && (
-            <p className="text-center text-xs font-semibold text-cyan-700">
+            <p className="text-center font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-[#0e7490]">
               Procesando… {progress}
             </p>
           )}
         </div>
       </section>
 
-      <p className="text-center text-[11px] text-slate-400">
+      <p className="na-eyebrow text-center text-na-faint">
         Todo se procesa en tu navegador. Ningún audio sale de tu dispositivo.
       </p>
     </div>

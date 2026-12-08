@@ -63,7 +63,7 @@ function drawPreset(
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, w, h);
     const blobs: Array<[number, number, number, string]> = [
-      [0.3 + 0.15 * Math.sin(t * 0.4), 0.4, 0.45, "rgba(34,211,238,0.55)"],
+      [0.3 + 0.15 * Math.sin(t * 0.4), 0.4, 0.45, "rgba(114,221,233,0.55)"],
       [0.7 + 0.15 * Math.cos(t * 0.3), 0.6, 0.5, "rgba(168,85,247,0.5)"],
       [0.5, 0.3 + 0.2 * Math.sin(t * 0.5), 0.4, "rgba(244,114,182,0.45)"],
     ];
@@ -80,7 +80,7 @@ function drawPreset(
     // Neón
     ctx.fillStyle = "#050510";
     ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = "rgba(34,211,238,0.35)";
+    ctx.strokeStyle = "rgba(114,221,233,0.35)";
     ctx.lineWidth = 1;
     for (let i = 0; i <= 10; i++) {
       const y = (h / 10) * i;
@@ -91,7 +91,7 @@ function drawPreset(
     }
     for (let i = 0; i < 3; i++) {
       const y = h * (0.3 + 0.25 * i) + Math.sin(t * 2 + i) * 8;
-      ctx.fillStyle = ["#22d3ee", "#e879f9", "#facc15"][i];
+      ctx.fillStyle = ["#72dde9", "#e879f9", "#facc15"][i];
       ctx.shadowColor = ctx.fillStyle as string;
       ctx.shadowBlur = 24;
       ctx.fillRect(0, y, w, 6);
@@ -427,7 +427,7 @@ export default function VideoStudio({
           // Curva de espectro rellena.
           const baseline = h * 0.78;
           const grad = ctx.createLinearGradient(0, h * 0.3, 0, baseline);
-          grad.addColorStop(0, "rgba(34,211,238,0.85)");
+          grad.addColorStop(0, "rgba(114,221,233,0.85)");
           grad.addColorStop(1, "rgba(255,255,255,0.25)");
           ctx.beginPath();
           ctx.moveTo(0, baseline);
@@ -465,7 +465,7 @@ export default function VideoStudio({
             const rad = 2 + v * 8;
             ctx.fillStyle =
               i % 3 === 0
-                ? `rgba(34,211,238,${0.35 + v * 0.6})`
+                ? `rgba(114,221,233,${0.35 + v * 0.6})`
                 : `rgba(255,255,255,${0.3 + v * 0.65})`;
             ctx.beginPath();
             ctx.arc(x, y, rad, 0, Math.PI * 2);
@@ -551,7 +551,7 @@ export default function VideoStudio({
           if (s.showProgress) {
             ctx.fillStyle = "rgba(255,255,255,0.35)";
             ctx.fillRect(0, h - 10, w, 10);
-            ctx.fillStyle = "#22d3ee";
+            ctx.fillStyle = "#72dde9";
             ctx.fillRect(0, h - 10, w * frac, 10);
           }
         }
@@ -753,8 +753,8 @@ export default function VideoStudio({
   const videoExt = recordedMime.includes("mp4") ? "mp4" : "webm";
 
   return (
-    <div className="flex flex-col gap-3 p-4">
-      <div className="overflow-hidden rounded-2xl bg-slate-900">
+    <div className="flex flex-col gap-4 rounded-[20px] bg-na-dark p-5 text-white">
+      <div className="overflow-hidden rounded-[20px] bg-black/50">
         <canvas
           ref={canvasRef}
           width={size.w}
@@ -765,13 +765,13 @@ export default function VideoStudio({
         />
       </div>
       {!track && (
-        <p className="rounded-lg bg-amber-50 px-3 py-2 text-center text-xs text-amber-800">
+        <p className="rounded-full bg-white/10 px-4 py-2 text-center text-xs text-amber-200">
           Sin audio seleccionado. Sube un audio y tócalo en «Tus audios» para
           verlo aquí.
         </p>
       )}
       {track && (
-        <p className="text-center text-xs text-slate-500">
+        <p className="text-center font-mono text-[11px] uppercase tracking-[0.14em] text-white/60">
           {track.name} · {formatTime(track.duration)} · progreso{" "}
           {Math.round(progress * 100)}%
         </p>
@@ -781,7 +781,7 @@ export default function VideoStudio({
         <button
           type="button"
           onClick={togglePlay}
-          className="rounded-xl bg-cyan-600 px-4 py-2.5 text-sm font-bold text-white"
+          className="na-btn na-btn-secondary"
         >
           {playing ? "❚❚ Pausar" : "▶ Reproducir"}
         </button>
@@ -789,7 +789,7 @@ export default function VideoStudio({
           <button
             type="button"
             onClick={stopRecording}
-            className="rounded-xl bg-red-600 px-4 py-2.5 text-sm font-bold text-white"
+            className="na-btn na-btn-danger"
           >
             Detener grabación · {formatTime(recTime)}
           </button>
@@ -798,7 +798,7 @@ export default function VideoStudio({
             type="button"
             onClick={startRecording}
             disabled={!track}
-            className="rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white disabled:opacity-40"
+            className="na-btn na-btn-cyan"
           >
             Grabar video
           </button>
@@ -807,7 +807,7 @@ export default function VideoStudio({
           <a
             href={recordedUrl}
             download={`nousaudio-video.${videoExt}`}
-            className="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-bold text-white"
+            className="na-btn na-btn-secondary"
           >
             Descargar video ({videoExt.toUpperCase()})
           </a>
@@ -816,18 +816,18 @@ export default function VideoStudio({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <fieldset>
-          <legend className="text-xs font-bold text-slate-700">Formato</legend>
+          <legend className="na-eyebrow text-white/70">Formato</legend>
           <div className="mt-1 flex gap-1">
             {(Object.keys(VIDEO_SIZES) as VideoFormat[]).map((f) => (
               <button
                 key={f}
                 type="button"
                 onClick={() => setFormat(f)}
-                className={`rounded-lg px-3 py-1.5 text-sm font-bold ${
+                className={
                   format === f
-                    ? "bg-cyan-600 text-white"
-                    : "bg-slate-100 text-slate-700"
-                }`}
+                    ? "na-chip-d na-chip-d-on"
+                    : "na-chip-d"
+                }
               >
                 {f}
               </button>
@@ -835,7 +835,7 @@ export default function VideoStudio({
           </div>
         </fieldset>
         <fieldset>
-          <legend className="text-xs font-bold text-slate-700">Visualizador</legend>
+          <legend className="na-eyebrow text-white/70">Visualizador</legend>
           <div className="mt-1 flex flex-wrap gap-1">
             {(
               [
@@ -851,11 +851,11 @@ export default function VideoStudio({
                 key={v}
                 type="button"
                 onClick={() => setVisualizer(v)}
-                className={`rounded-lg px-3 py-1.5 text-sm font-bold ${
+                className={
                   visualizer === v
-                    ? "bg-cyan-600 text-white"
-                    : "bg-slate-100 text-slate-700"
-                }`}
+                    ? "na-chip-d na-chip-d-on"
+                    : "na-chip-d"
+                }
               >
                 {label}
               </button>
@@ -865,7 +865,7 @@ export default function VideoStudio({
       </div>
 
       <fieldset>
-        <legend className="text-xs font-bold text-slate-700">Fondo</legend>
+        <legend className="na-eyebrow text-white/70">Fondo</legend>
         <div className="mt-1 flex flex-wrap gap-1">
           {PRESET_BACKGROUNDS.map((name, i) => (
             <button
@@ -875,18 +875,18 @@ export default function VideoStudio({
                 setPreset(i);
                 setActiveCustomId(null);
               }}
-              className={`rounded-lg px-3 py-1.5 text-sm font-bold ${
+              className={
                 activeCustomId === null && preset === i
-                  ? "bg-cyan-600 text-white"
-                  : "bg-slate-100 text-slate-700"
-              }`}
+                  ? "na-chip-d na-chip-d-on"
+                  : "na-chip-d"
+              }
             >
               {name}
             </button>
           ))}
         </div>
         <div className="mt-2 flex flex-wrap gap-2">
-          <label className="cursor-pointer rounded-lg bg-slate-100 px-3 py-1.5 text-sm font-bold text-slate-700">
+          <label className="na-chip-l cursor-pointer">
             Imágenes propias
             <input
               type="file"
@@ -900,7 +900,7 @@ export default function VideoStudio({
               }}
             />
           </label>
-          <label className="cursor-pointer rounded-lg bg-slate-100 px-3 py-1.5 text-sm font-bold text-slate-700">
+          <label className="na-chip-l cursor-pointer">
             Videos propios (en bucle)
             <input
               type="file"
@@ -915,7 +915,7 @@ export default function VideoStudio({
             />
           </label>
           {customBgs.length > 0 && (
-            <span className="self-center text-xs text-cyan-700">
+            <span className="self-center font-mono text-[11px] uppercase tracking-[0.14em] text-na-cyan">
               {customBgs.length} fondo{customBgs.length === 1 ? "" : "s"} propio
               {customBgs.length === 1 ? "" : "s"}
               {activeCustomId === null ? " guardados (fondo animado activo)" : ""}
@@ -930,8 +930,8 @@ export default function VideoStudio({
                   key={bg.id}
                   className={`relative h-14 w-20 overflow-hidden rounded-lg ring-2 ${
                     activeCustomId === bg.id && bgMode === "single"
-                      ? "ring-cyan-600"
-                      : "ring-slate-200"
+                      ? "ring-[#72dde9]"
+                      : "ring-white/25"
                   }`}
                 >
                   <button
@@ -966,7 +966,7 @@ export default function VideoStudio({
               ))}
             </div>
             <div className="mt-2 flex flex-wrap items-center gap-1">
-              <span className="mr-1 text-xs font-bold text-slate-600">Modo:</span>
+              <span className="na-eyebrow mr-1 text-white/60">Modo:</span>
               {(
                 [
                   ["single", "Una"],
@@ -981,28 +981,28 @@ export default function VideoStudio({
                     setBgMode(m);
                     setSlideIndex(0);
                   }}
-                  className={`rounded-lg px-3 py-1.5 text-sm font-bold ${
+                  className={
                     bgMode === m
-                      ? "bg-cyan-600 text-white"
-                      : "bg-slate-100 text-slate-700"
-                  }`}
+                      ? "na-chip-d na-chip-d-on"
+                      : "na-chip-d"
+                  }
                 >
                   {label}
                 </button>
               ))}
               {bgMode === "slideshow" && (
-                <span className="ml-2 flex items-center gap-1 text-xs text-slate-600">
+                <span className="ml-2 flex items-center gap-1 text-xs text-white/60">
                   Cambia cada
                   {[3, 5, 10].map((s) => (
                     <button
                       key={s}
                       type="button"
                       onClick={() => setSlideSeconds(s)}
-                      className={`rounded-lg px-2 py-1 text-xs font-bold ${
+                      className={
                         slideSeconds === s
-                          ? "bg-cyan-600 text-white"
-                          : "bg-slate-100 text-slate-700"
-                      }`}
+                          ? "na-chip-d na-chip-d-on"
+                          : "na-chip-d"
+                      }
                     >
                       {s} s
                     </button>
@@ -1010,7 +1010,7 @@ export default function VideoStudio({
                 </span>
               )}
             </div>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-white/50">
               En “Una” toca una miniatura para mostrarla; en “Collage” se
               reparten en una rejilla de 2 columnas; en “Presentación” cambian
               solas cada {slideSeconds} s. Sin fondo propio, se usa el fondo
@@ -1021,26 +1021,26 @@ export default function VideoStudio({
       </fieldset>
 
       <div className="grid gap-2 sm:grid-cols-2">
-        <label className="text-xs font-semibold text-slate-600">
+        <label className="na-eyebrow text-white/70">
           Título
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Mi podcast"
-            className="mt-1 w-full rounded-md border border-slate-300 px-2 py-1.5 text-sm text-slate-900"
+            className="mt-1 w-full rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-sm text-white placeholder:text-white/40"
           />
         </label>
-        <label className="text-xs font-semibold text-slate-600">
+        <label className="na-eyebrow text-white/70">
           Subtítulo
           <input
             value={subtitle}
             onChange={(e) => setSubtitle(e.target.value)}
             placeholder="Episodio 1"
-            className="mt-1 w-full rounded-md border border-slate-300 px-2 py-1.5 text-sm text-slate-900"
+            className="mt-1 w-full rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-sm text-white placeholder:text-white/40"
           />
         </label>
       </div>
-      <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-800">
+      <label className="flex cursor-pointer items-center gap-2 text-sm text-white/80">
         <input
           type="checkbox"
           checked={showProgress}
@@ -1049,7 +1049,7 @@ export default function VideoStudio({
         />
         Mostrar barra de progreso
       </label>
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-white/50">
         El video se graba en tiempo real mientras suena el audio. La descarga
         es WebM o MP4 según lo que soporte tu navegador.
       </p>
