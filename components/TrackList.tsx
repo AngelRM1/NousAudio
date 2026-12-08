@@ -328,7 +328,10 @@ function TrackRow({
           {playing ? "❚❚" : "▶"}
         </button>
         <div className="min-w-0 flex-1">
-          <input
+          {/* Nombre en dos líneas (v1.5.1): antes era un <input> con
+              truncate y "muestra-corta.mp3" se veía como "muestra-cor…".
+              El textarea envuelve el nombre completo; Enter confirma. */}
+          <textarea
             value={nameText}
             onChange={(e) => setNameText(e.target.value)}
             onBlur={() => {
@@ -337,9 +340,16 @@ function TrackRow({
               else setNameText(track.name);
             }}
             onClick={onSelect}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                (e.target as HTMLTextAreaElement).blur();
+              }
+            }}
             aria-label="Nombre del audio"
             title={track.name}
-            className="w-full truncate rounded-md border border-transparent bg-transparent px-1 py-0.5 text-sm font-bold text-na-ink hover:border-na-line focus:border-[#0891b2] focus:outline-none"
+            rows={2}
+            className="w-full resize-none overflow-hidden rounded-md border border-transparent bg-transparent px-1 py-0.5 text-sm font-bold leading-snug text-na-ink hover:border-na-line focus:border-[#0891b2] focus:outline-none"
           />
           <p className="px-1 font-mono text-[11px] uppercase tracking-[0.14em] text-na-muted">
             {formatTime(track.duration)} · {formatTime(track.end - track.start)}{" "}
@@ -424,9 +434,12 @@ export default function TrackList({
   onTrim: (id: string, start: number, end: number) => void;
   onNotice: (msg: string) => void;
 }) {
+  // Estado vacío (v1.5.1): antes la caja blanca apenas se distinguía de
+  // la tarjeta casi blanca. Ahora fondo gris un poco más marcado con
+  // borde, para que se distinga del resto de la tarjeta.
   if (tracks.length === 0) {
     return (
-      <p className="rounded-[20px] bg-white px-4 py-6 text-center text-sm text-na-muted">
+      <p className="rounded-[20px] border border-na-line bg-[#e9eaeb] px-4 py-6 text-center text-sm text-na-muted">
         Todavía no hay audios. Sube uno o graba tu voz para empezar.
       </p>
     );

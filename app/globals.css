@@ -9,7 +9,10 @@
   --color-na-card: #f4f4f4;
   --color-na-ink: #111111;
   --color-na-muted: #55585d;
-  --color-na-faint: #5f6266;
+  /* Tenue (v1.5.1): era #5f6266 y el pie y la nota "Todo se procesa en
+     tu navegador" eran lo más bajo en contraste de la página. Ahora
+     #43464a: sigue tenue frente a la tinta, pero se lee con comodidad. */
+  --color-na-faint: #43464a;
   --color-na-line: #e0e1e2;
   --color-na-cyan: #72dde9;
   --color-na-cyan-deep: #0891b2;
@@ -73,9 +76,20 @@ html.na-mobile .na-desktop-root {
 .na-btn:active {
   transform: scale(0.98);
 }
+/* Deshabilitado legible (v1.5.1): antes era opacity 0.35 y los botones
+   deshabilitados quedaban gris pálido con texto casi invisible (el peor,
+   "DIVIDIR SELECCIONADO EN PARTES"). Ahora fondo gris medio con texto
+   gris oscuro: se lee con comodidad y sigue viéndose deshabilitado. */
 .na-btn:disabled {
-  opacity: 0.35;
+  opacity: 1;
+  background: #a9adb2;
+  color: #26292d;
   cursor: not-allowed;
+  box-shadow: none;
+}
+.na-btn:disabled:hover {
+  opacity: 1;
+  transform: none;
 }
 .na-btn:focus-visible {
   outline: 2px solid var(--color-na-cyan-deep);

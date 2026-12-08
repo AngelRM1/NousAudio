@@ -503,8 +503,19 @@ export default function Home() {
       <UploadArea onFiles={(files) => void addFiles(files)} onRecorded={(b) => void addRecording(b)} />
       {selectedTrack && (
         <div>
+          {/* Etiqueta con el nombre en su propia línea (v1.5.1): antes
+              "RECORTE RÁPIDO: MUESTRA-CORTA" se partía a mitad de
+              palabra ("MUESTRA- / CORTA"). Ahora el nombre va en su
+              propia línea sin partirse; si es más ancho que el panel,
+              se recorta con puntos suspensivos, nunca a mitad de palabra. */}
           <p className="na-eyebrow text-na-ink">
-            Recorte rápido: {selectedTrack.baseName}
+            Recorte rápido:
+            <span
+              className="mt-0.5 block whitespace-nowrap overflow-hidden text-ellipsis"
+              title={selectedTrack.baseName}
+            >
+              {selectedTrack.baseName}
+            </span>
           </p>
           <div className="mt-1 flex flex-wrap gap-1">
             {TRIM_SHORTCUTS.map((s) => (

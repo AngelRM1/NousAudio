@@ -83,9 +83,36 @@ comportamiento. Referencia: la página "Stitch Loop" de Google Labs.
   audios), sin menú; las donaciones pasaron al pie de página, con los
   mismos enlaces y textos.
 - **Contraste verificado:** texto secundario `#55585D` (5,7:1) y texto
-  tenue `#5F6266` (4,9:1) sobre el fondo claro; blanco sobre el bloque
-  oscuro 19,3:1; negro sobre cian 11,9:1. No quedan textos claros sobre
-  fondo claro ni oscuros sobre fondo oscuro.
+  tenue `#43464A` (7,6:1 tras la corrección v1.5.1) sobre el fondo claro;
+  blanco sobre el bloque oscuro 19,3:1; negro sobre cian 11,9:1;
+  botones deshabilitados (texto `#26292D` sobre `#A9ADB2`) 6,5:1. No
+  quedan textos claros sobre fondo claro ni oscuros sobre fondo oscuro.
+
+### Legibilidad v1.5.1 (2026-12-08)
+
+Correcciones de la revisión visual en vivo del rediseño, todas solo
+visuales:
+
+- **Botones deshabilitados legibles:** antes usaban `opacity: 0.35` y
+  quedaban gris pálido con texto casi invisible (el peor era "DIVIDIR
+  SELECCIONADO EN PARTES"). Ahora fondo gris medio `#A9ADB2` con texto
+  gris oscuro `#26292D`: se lee con comodidad y sigue viéndose
+  deshabilitado. Lo mismo para "UNIR SELECCIONADOS (0)".
+- **Nombre completo en la tarjeta:** el campo del nombre era un
+  `<input>` con `truncate` y "muestra-corta.mp3" se veía como
+  "muestra-cor…". Ahora es un campo de dos líneas que envuelve el nombre
+  completo (Enter confirma el cambio); el tooltip con el nombre completo
+  se mantiene.
+- **Sin partir palabras:** la etiqueta "RECORTE RÁPIDO: MUESTRA-CORTA"
+  se partía a mitad de palabra ("MUESTRA- / CORTA"). Ahora el nombre va
+  en su propia línea sin partirse; si es más ancho que el panel, se
+  recorta con puntos suspensivos.
+- **Textos tenues más oscuros:** el gris tenue pasó de `#5F6266` a
+  `#43464A`, así que el pie y la nota "Todo se procesa en tu navegador"
+  se leen con comodidad sin perder su carácter tenue.
+- **Estado vacío visible:** la caja "Todavía no hay audios" era blanca
+  sobre tarjeta casi blanca y apenas se distinguía. Ahora tiene fondo
+  gris un poco más marcado y borde.
 
 ## Correcciones v1.4 (2026-12-04)
 
