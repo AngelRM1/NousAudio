@@ -3,7 +3,9 @@
 Editor de audio y audio a video en el navegador, por NousLogic.
 *La razón ordena el cosmos.*
 
-NousAudio es la contraparte de audio de [NousPixel](../editor-imagenes/):
+**Versión actual: v1.5.1** · Úsalo en línea: https://utilidades.nouslogic.xyz/nousaudio · Información: https://utilidades.nouslogic.xyz/nousaudio/acerca-de
+
+NousAudio es la contraparte de audio de [NousPixel](https://github.com/AngelRM1/NousPixel):
 todo el procesado ocurre en el navegador del usuario con Web Audio API,
 Canvas y MediaRecorder. Ningún audio sale de tu dispositivo y no hay
 servidor: el proyecto se exporta como sitio 100% estático.
